@@ -6,12 +6,19 @@ async function bootstrap() {
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(
     AppModule,
     {
-      transport: Transport.TCP,
-      options: { host: '127.0.0.1', port: 4004 },
+      transport: Transport.KAFKA,
+      options: {
+        client: {
+          brokers: ['localhost:9092'],
+        },
+        consumer: {
+          groupId: 'notification-service-group',
+        },
+      },  
     },
   );
 
   await app.listen();
-  console.log('Notification Service running on port 4004');
+  console.log('Notification Service Kafka Consumer started');
 }
 bootstrap();

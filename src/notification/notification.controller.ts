@@ -1,12 +1,14 @@
 import { Controller } from '@nestjs/common';
-import { EventPattern } from '@nestjs/microservices';
+import { EventPattern, Payload } from '@nestjs/microservices';
 
 @Controller()
 export class NotificationController {
   @EventPattern('user.welcome')
-  handleWelcome(data: any) {
-    console.log(
-      `📩 Welcome message sent to ${data.username} (${data.email})`,
-    );
+  handleWelcome(@Payload() payload: any) {
+    console.log('Kafka Event Received:', payload);
+
+    console.log(`📩 Welcome message sent to ${payload.username} (${payload.email})`);
+
+    return { success: true };
   }
 }
