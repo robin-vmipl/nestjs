@@ -1,38 +1,43 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { ClientProxy, RpcException } from '@nestjs/microservices';
+import { ClientKafka, RpcException } from '@nestjs/microservices';
 import * as bcrypt from 'bcrypt';
 
 import { User } from './model/user.model';
+import { RegisterUserDto } from './dto/register-user.dto';
 
 @Injectable()
-export class UserService {
+export class UserService implements OnModuleInit {
   constructor(
     @InjectModel(User)
     private readonly userModel: typeof User,
 
-    @Inject('NOTIFICATION_SERVICE')
-    private readonly notificationClient: ClientProxy,
+    @Inject('KAFKA_SERVICE')
+    private readonly kafkaClient: ClientKafka,
   ) { }
 
-  async register(data: { username: string; email: string; password: string }) {
+  async onModuleInit() {
+    await this.kafkaClient.connect();
+  }
+
+  async register(dto: RegisterUserDto) {
     const existing = await this.userModel.findOne({
-      where: { email: data.email },
+      where: { email: dto.email },
     });
 
     if (existing) {
       throw new RpcException('User already exists with this email');
     }
 
-    const hashedPassword = await bcrypt.hash(data.password, 10);
+    const hashedPassword = await bcrypt.hash(dto.password, 10);
 
     const user = await this.userModel.create({
-      username: data.username,
-      email: data.email,
+      username: dto.username,
+      email: dto.email,
       password: hashedPassword,
     });
 
-    this.notificationClient.emit('user.welcome', {
+    this.kafkaClient.emit('user.welcome', {
       username: user.username,
       email: user.email,
     });
