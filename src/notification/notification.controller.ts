@@ -7,8 +7,17 @@ export class NotificationController {
   handleWelcome(@Payload() payload: any) {
     console.log('Kafka Event Received:', payload);
 
-    console.log(`📩 Welcome message sent to ${payload.username} (${payload.email})`);
+    console.log(
+      `📩 Welcome message sent to ${payload.username} (${payload.email})`,
+    );
+  }
 
-    return { success: true };
+  @EventPattern('order.created')
+  handleOrderCreated(@Payload() payload: any) {
+    console.log('NOTIFICATION RECEIVED ORDER EVENT:', payload);
+
+    console.log(
+      `📩 Order confirmation sent to userId=${payload.userId} for orderId=${payload.orderId}`,
+    );
   }
 }
