@@ -1,41 +1,61 @@
 import {
   Body,
   Controller,
-  HttpException,
+  Get,
   HttpStatus,
+  Inject,
+  Param,
   Post,
 } from '@nestjs/common';
-import { Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 
 @Controller('orders')
 export class OrdersController {
   constructor(
-    @Inject('ORDER_SERVICE') private readonly orderClient: ClientProxy,
+    @Inject('ORDER_SERVICE')
+    private readonly orderClient: ClientProxy,
   ) { }
 
   @Post()
-  async createOrder(@Body() body: { stockName: string; quantity: number }) {
-    try {
-      const order = await firstValueFrom(
-        this.orderClient.send('order.create', body),
-      );
+  async create(@Body() body: any) {
+    const order = await firstValueFrom(
+      this.orderClient.send('order.create', body),
+    );
 
-      return {
-        success: true,
-        message: 'Order created successfully',
-        data: order,
-      };
-    } catch (error: any) {
-      throw new HttpException(
-        {
-          success: false,
-          message: error?.message || 'Order service error',
-          data: null,
-        },
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    return {
+      success: true,
+      message: 'Order created successfully',
+      data: order,
+      statusCode: HttpStatus.CREATED,
+    };
+  }
+
+  @Get()
+  async findAll() {
+    const orders = await firstValueFrom(
+      this.orderClient.send('order.findAll', {}),
+    );
+
+    return {
+      success: true,
+      message: 'Orders fetched successfully',
+      data: orders,
+      statusCode: HttpStatus.OK,
+    };
+  }
+
+  @Get(':id')
+  async findOne(@Param('id') id: string) {
+    const order = await firstValueFrom(
+      this.orderClient.send('order.findOne', Number(id)),
+    );
+
+    return {
+      success: true,
+      message: 'Order fetched successfully',
+      data: order,
+      statusCode: HttpStatus.OK,
+    };
   }
 }

@@ -3,46 +3,34 @@ import {
   Controller,
   Delete,
   Get,
-  HttpException,
   HttpStatus,
+  Inject,
   Param,
-  ParseIntPipe,
   Patch,
   Post,
 } from '@nestjs/common';
-import { Inject } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { firstValueFrom } from 'rxjs';
 
 @Controller('profiles')
 export class ProfileController {
   constructor(
-    @Inject('USER_SERVICE') private readonly userClient: ClientProxy,
+    @Inject('USER_SERVICE')
+    private readonly userClient: ClientProxy,
   ) { }
 
   @Post()
   async create(@Body() body: any) {
-    try {
-      const profile = await firstValueFrom(
-        this.userClient.send('profile.create', body),
-      );
+    const profile = await firstValueFrom(
+      this.userClient.send('profile.create', body),
+    );
 
-      return {
-        success: true,
-        message: 'Profile created successfully',
-        data: profile,
-        statusCode: HttpStatus.CREATED,
-      };
-    } catch (error: any) {
-      throw new HttpException(
-        {
-          success: false,
-          message: error?.message || 'Profile creation failed',
-          data: null,
-        },
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    return {
+      success: true,
+      message: 'Profile created successfully',
+      data: profile,
+      statusCode: HttpStatus.CREATED,
+    };
   }
 
   @Get()
@@ -60,80 +48,44 @@ export class ProfileController {
   }
 
   @Get(':id')
-  async findOne(@Param('id', ParseIntPipe) id: number) {
-    try {
-      const profile = await firstValueFrom(
-        this.userClient.send('profile.findOne', id),
-      );
+  async findOne(@Param('id') id: string) {
+    const profile = await firstValueFrom(
+      this.userClient.send('profile.findOne', Number(id)),
+    );
 
-      return {
-        success: true,
-        message: 'Profile fetched successfully',
-        data: profile,
-        statusCode: HttpStatus.OK,
-      };
-    } catch (error: any) {
-      throw new HttpException(
-        {
-          success: false,
-          message: error?.message || 'Profile not found',
-          data: null,
-        },
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    return {
+      success: true,
+      message: 'Profile fetched successfully',
+      data: profile,
+      statusCode: HttpStatus.OK,
+    };
   }
 
   @Patch(':id')
-  async update(
-    @Param('id', ParseIntPipe) id: number,
-    @Body() dto: any,
-  ) {
-    try {
-      const profile = await firstValueFrom(
-        this.userClient.send('profile.update', { id, dto }),
-      );
+  async update(@Param('id') id: string, @Body() body: any) {
+    const profile = await firstValueFrom(
+      this.userClient.send('profile.update', { id: Number(id), ...body }),
+    );
 
-      return {
-        success: true,
-        message: 'Profile updated successfully',
-        data: profile,
-        statusCode: HttpStatus.OK,
-      };
-    } catch (error: any) {
-      throw new HttpException(
-        {
-          success: false,
-          message: error?.message || 'Profile update failed',
-          data: null,
-        },
-        HttpStatus.BAD_REQUEST,
-      );
-    }
+    return {
+      success: true,
+      message: 'Profile updated successfully',
+      data: profile,
+      statusCode: HttpStatus.OK,
+    };
   }
 
   @Delete(':id')
-  async remove(@Param('id', ParseIntPipe) id: number) {
-    try {
-      const result = await firstValueFrom(
-        this.userClient.send('profile.remove', id),
-      );
+  async remove(@Param('id') id: string) {
+    const result = await firstValueFrom(
+      this.userClient.send('profile.remove', Number(id)),
+    );
 
-      return {
-        success: true,
-        message: 'Profile deleted successfully',
-        data: result,
-        statusCode: HttpStatus.OK,
-      };
-    } catch (error: any) {
-      throw new HttpException(
-        {
-          success: false,
-          message: error?.message || 'Profile delete failed',
-          data: null,
-        },
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    return {
+      success: true,
+      message: 'Profile deleted successfully',
+      data: result,
+      statusCode: HttpStatus.OK,
+    };
   }
 }
