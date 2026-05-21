@@ -1,27 +1,36 @@
-import { Controller } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { Controller, OnModuleInit } from '@nestjs/common';
+import { ClientKafka, MessagePattern } from '@nestjs/microservices';
+import { Inject } from '@nestjs/common';
+
+import { InventoryService } from './inventory.service';
+import { CreateStockDto } from './dto/create-stock.dto';
+import { ReserveStockDto } from './dto/reserve-stock.dto';
 
 @Controller()
-export class InventoryController {
-  private stock = [
-    { name: 'iphone', quantity: 5 },
-    { name: 'laptop', quantity: 10 },
-  ];
+export class InventoryController implements OnModuleInit {
+  constructor(
+    private readonly inventoryService: InventoryService,
 
-  @MessagePattern('inventory.checkStock')
-  checkStock(data: { name: string; quantity: number }) {
-    console.log("INVENTORY CHECK REQUEST:", data);
+    @Inject('KAFKA_PRODUCER')
+    private readonly kafkaClient: ClientKafka,
+  ) { }
 
-    const item = this.stock.find((s) => s.name === data.name);
+  async onModuleInit() {
+    await this.kafkaClient.connect();
+  }
 
-    if (!item) {
-      return { available: false, message: 'Stock item not found' };
-    }
+  @MessagePattern('inventory.createStock')
+  createStock(dto: CreateStockDto) {
+    return this.inventoryService.createStock(dto);
+  }
 
-    if (item.quantity < data.quantity) {
-      return { available: false, message: 'Not enough stock available' };
-    }
+  @MessagePattern('inventory.reserveStock')
+  reserveStock(dto: ReserveStockDto) {
+    return this.inventoryService.reserveStock(dto);
+  }
 
-    return { available: true, message: 'Stock available' };
+  @MessagePattern('inventory.findAllStocks')
+  findAllStocks() {
+    return this.inventoryService.findAllStocks();
   }
 }
