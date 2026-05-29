@@ -8,6 +8,7 @@ const swaggerSpec = require("./config/swagger");
 
 const userRoutes = require("./routes/user.routes");
 const authRoutes = require("./routes/auth.routes");
+const otpRoutes = require("./routes/otp.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
@@ -32,6 +33,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/otp", otpRoutes);
 
 app.use(errorMiddleware);
 
