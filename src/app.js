@@ -13,10 +13,13 @@ const authRoutes = require("./routes/auth.routes");
 const otpRoutes = require("./routes/otp.routes");
 const sessionRoutes = require("./routes/session.routes");
 const pubsubRoutes = require("./routes/pubsub.routes");
+const queueRoutes = require("./routes/queue.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
 const { globalLimiter } = require("./middlewares/rateLimit.middleware");
+
+const { serverAdapter } = require("./config/bullBoard");
 
 const app = express();
 
@@ -42,6 +45,14 @@ app.use("/api/users", userRoutes);
 app.use("/api/otp", otpRoutes);
 app.use("/api/session", sessionRoutes);
 app.use("/api/pubsub", pubsubRoutes);
+app.use("/api/queue", queueRoutes);
+
+app.use(
+  "/admin/queues",
+  // authMiddleware,
+  // roleMiddleware(["admin"]),
+  serverAdapter.getRouter(),
+);
 
 app.use(errorMiddleware);
 
