@@ -6,9 +6,13 @@ const morgan = require("morgan");
 const swaggerUi = require("swagger-ui-express");
 const swaggerSpec = require("./config/swagger");
 
+const sessionMiddleware = require("./config/session");
+
 const userRoutes = require("./routes/user.routes");
 const authRoutes = require("./routes/auth.routes");
 const otpRoutes = require("./routes/otp.routes");
+const sessionRoutes = require("./routes/session.routes");
+const pubsubRoutes = require("./routes/pubsub.routes");
 
 const errorMiddleware = require("./middlewares/error.middleware");
 
@@ -31,9 +35,13 @@ app.use(globalLimiter);
 // });
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
+app.use(sessionMiddleware);
+
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/otp", otpRoutes);
+app.use("/api/session", sessionRoutes);
+app.use("/api/pubsub", pubsubRoutes);
 
 app.use(errorMiddleware);
 
