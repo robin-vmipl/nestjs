@@ -1,0 +1,84 @@
+services:
+  app:
+    build: .
+    container_name: mysql-crud-app
+
+    ports:
+      - "5000:5000"
+
+    env_file:
+      - .env.docker
+
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: redis
+
+    ports:
+      - "6380:6379"
+
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+  mariadb:
+    image: mariadb:11.4
+    container_name: mariadb
+
+    environment:
+      MYSQL_ROOT_PASSWORD: 123@robin
+      MYSQL_DATABASE: crud_operations
+
+    ports:
+      - "3307:3306"
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "mariadb-admin",
+          "ping",
+          "-h",
+          "localhost",
+          "-uroot",
+          "-p123@robin",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin
+
+    ports:
+      - "8080:80"
+
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+volumes:
+  mariadb_data:

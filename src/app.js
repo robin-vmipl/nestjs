@@ -18,10 +18,13 @@ const queueRoutes = require("./routes/queue.routes");
 const errorMiddleware = require("./middlewares/error.middleware");
 
 const { globalLimiter } = require("./middlewares/rateLimit.middleware");
+const authMiddleware = require("./middlewares/auth.middleware");
+const authorizeRoles = require("./middlewares/rbac.middleware");
 
 const { serverAdapter } = require("./config/bullBoard");
 
 const app = express();
+app.set("trust proxy", 1);
 
 app.use(express.json());
 
@@ -31,14 +34,21 @@ app.use(cors());
 app.use(helmet());
 app.use(morgan("dev"));
 
-app.use(globalLimiter);
-
+app.use("/api", globalLimiter);
 // app.get("/", (req, res) => {
 //   res.send("API is running...");
 // });
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(sessionMiddleware);
+
+app.get("/ip", (req, res) => {
+  res.json({
+    ip: req.ip,
+    headers: req.headers["x-forwarded-for"],
+    socket: req.socket.remoteAddress,
+  });
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
@@ -50,7 +60,7 @@ app.use("/api/queue", queueRoutes);
 app.use(
   "/admin/queues",
   // authMiddleware,
-  // roleMiddleware(["admin"]),
+  // authorizeRoles("admin"),
   serverAdapter.getRouter(),
 );
 
