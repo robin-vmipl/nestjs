@@ -13,9 +13,9 @@ const startServer = async () => {
     // CONNECT REDIS FIRST
     await connectRedis();
 
-    // await connectPubSub();
+    // await connectPubSub(); //commented out for now as we are not using pub/sub in this project, but can be used in future for real-time features
 
-    // await initializeSubscribers();
+    // await initializeSubscribers(); // commented out for now as we are not using pub/sub in this project, but can be used in future for real-time features
 
     await initializeQueueEvents();
 

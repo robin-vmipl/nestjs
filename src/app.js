@@ -18,8 +18,6 @@ const queueRoutes = require("./routes/queue.routes");
 const errorMiddleware = require("./middlewares/error.middleware");
 
 const { globalLimiter } = require("./middlewares/rateLimit.middleware");
-const authMiddleware = require("./middlewares/auth.middleware");
-const authorizeRoles = require("./middlewares/rbac.middleware");
 
 const { serverAdapter } = require("./config/bullBoard");
 
@@ -57,12 +55,7 @@ app.use("/api/session", sessionRoutes);
 app.use("/api/pubsub", pubsubRoutes);
 app.use("/api/queue", queueRoutes);
 
-app.use(
-  "/admin/queues",
-  // authMiddleware,
-  // authorizeRoles("admin"),
-  serverAdapter.getRouter(),
-);
+app.use("/admin/queues", serverAdapter.getRouter());
 
 app.use(errorMiddleware);
 
