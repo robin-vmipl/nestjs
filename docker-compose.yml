@@ -15,6 +15,12 @@ services:
       redis:
         condition: service_healthy
 
+    volumes:
+      - ./src:/app/src
+      - ./src/uploads:/app/src/uploads
+
+    command: npm run dev
+
     restart: unless-stopped
 
   redis:

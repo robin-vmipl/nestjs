@@ -78,10 +78,23 @@ const getAllUsers = async (page, limit, search, sortBy, order) => {
 
 const getUserById = async (id) => {
   const [rows] = await pool.query(
-    "SELECT id, name, email, created_at FROM users WHERE id = ?",
+    "SELECT id, name, email, avatar, avatar_thumb FROM users WHERE id = ?",
     [id],
   );
-  return rows[0];
+
+  const user = rows[0];
+
+  if (!user) return null;
+
+  return {
+    ...user,
+    avatar: user.avatar
+      ? `${process.env.APP_URL}/uploads/avatars/${user.avatar}`
+      : null,
+    avatar_thumb: user.avatar_thumb
+      ? `${process.env.APP_URL}/uploads/avatars/${user.avatar_thumb}`
+      : null,
+  };
 };
 
 const updateUser = async (id, name, email) => {
